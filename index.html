@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Чеклист: Куба</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+            padding: 20px;
+            max-width: 900px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .category {
+            background: #fff;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            transition: background 0.3s ease;
+        }
+
+        .category.complete {
+            background: #d4edda;
+        }
+
+        .category h2 {
+            margin-top: 0;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        li {
+            padding: 6px 0;
+            display: flex;
+            align-items: center;
+        }
+
+        li label {
+            cursor: pointer;
+        }
+
+        li.checked label {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        input[type="checkbox"] {
+            margin-right: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Чеклист: Куба</h1>
+
+    <div id="checklist"></div>
+
+    <script>
+        const STORAGE_KEY = 'checklist_cuba_v2';
+
+        const data = [
+            {
+                cat: 'Документы', items: [
+                    'паспорт',
+                    'авиабилеты',
+                    'страховка',
+                    'копии документов (цифровые и бумажные)',
+                    'ключи'
+                ]
+            },
+            {
+                cat: 'В самолёт', items: [
+                    'сосалки',
+                    'еда',
+                    'вода',
+                    'сигареты',
+                    
+                ]
+            },
+            {
+                cat: 'Деньги и карты', items: [
+                    'наличные USD',
+                    'банковские карта',
+                    'eSIM ?',
+                ]
+            },
+            {
+                cat: 'Одежда', items: [
+                    'футболки/поло (3-4)',
+                    'шорты 2',
+                    'лёгкая рубашка/платье',
+                    'купальник/плавки',
+                    'нижнее бельё',
+                    'шлёпанцы/сандалии',
+                    'кроссовки'
+                ]
+            },
+            {
+                cat: 'Туалетные принадлежности', items: [
+                    'зубная щётка и паста',
+                    'шампунь и гель для душа',
+                    'мочалка',
+                    'дезодорант',
+                    'бритва',
+                    'косметика',
+                    'расчёска',
+                ]
+            },
+            {
+                cat: 'Медицина', items: [
+                    'обезболивающее',
+                    'от диареи',
+                    'от изжоги',
+                    'Антигрипин',
+                    'от горла',
+                    'от аллергии',
+                    'Йод карандаш',
+                    'Лейкопластырь',
+                    'Влажные салфетки',
+                    'Антибиотик',
+                    'Пробиотик ',
+                    'солнцезащитный крем',
+                    'крем после загара',
+                ]
+            },
+            {
+                cat: 'Электроника', items: [
+                    'телефон + зарядка',
+                    'переходник',
+                    'пауэрбанк',
+                    'наушники',
+                    'планшет',
+                ]
+            },
+            {
+                cat: 'Разное', items: [
+                    'солнцезащитные очки',
+                    'кепка',
+                    // 'рюкзак для прогулок',
+                    'замок для багажа',
+                    'репеллент',
+                    'сигареты',
+                    'зажигалка',
+                    'пляжная сумка',
+                ]
+            }
+        ];
+
+        // Загружаем сохранённое состояние
+        function loadState() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) return JSON.parse(saved);
+            return data.map(cat => ({ cat: cat.cat, checked: Array(cat.items.length).fill(false) }));
+        }
+
+        // Сохраняем состояние
+        function saveState(state) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        // Рендерим список
+        function renderChecklist() {
+            const container = document.getElementById('checklist');
+            container.innerHTML = '';
+            state.forEach((category, catIndex) => {
+                const div = document.createElement('div');
+                div.className = 'category';
+                const h2 = document.createElement('h2');
+                h2.textContent = category.cat;
+                div.appendChild(h2);
+                const ul = document.createElement('ul');
+
+                const catItems = data.find(d => d.cat === category.cat).items;
+
+                catItems.forEach((item, i) => {
+                    const li = document.createElement('li');
+                    if (category.checked[i]) li.classList.add('checked');
+                    const label = document.createElement('label');
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.checked = category.checked[i];
+                    checkbox.addEventListener('change', () => {
+                        category.checked[i] = checkbox.checked;
+                        if (checkbox.checked) {
+                            li.classList.add('checked');
+                        } else {
+                            li.classList.remove('checked');
+                        }
+                        updateCategoryStatus(div, category.checked);
+                        saveState(state);
+                    });
+                    label.appendChild(checkbox);
+                    label.appendChild(document.createTextNode(item));
+                    li.appendChild(label);
+                    ul.appendChild(li);
+                });
+
+                div.appendChild(ul);
+                updateCategoryStatus(div, category.checked);
+                container.appendChild(div);
+            });
+        }
+
+        // Подсветка категории при полном сборе
+        function updateCategoryStatus(div, checkedArr) {
+            if (checkedArr.every(Boolean)) {
+                div.classList.add('complete');
+            } else {
+                div.classList.remove('complete');
+            }
+        }
+
+        let state = loadState();
+        renderChecklist();
+    </script>
+
+</body>
+
+</html>
