@@ -50,6 +50,8 @@
 
         li label {
             cursor: pointer;
+            display: flex;
+            align-items: flex-start;
         }
 
         li.checked label {
@@ -63,9 +65,20 @@
 
         .timer {
             display: flex;
-            justify-content: center;
             gap: 10px;
             margin-bottom: 30px;
+            aspect-ratio: 1.8;
+            background-repeat: no-repeat;
+            background-size: cover;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            background-repeat: no-repeat;
+            background-size: cover;
+            transition: background-image 1s ease;
+            max-width: 450px;
+            margin-left: auto;
+            margin-right: auto;
         }
 
         .flip-unit {
@@ -73,10 +86,17 @@
             display: flex;
             flex-direction: column;
             gap: 6px;
+            background-color: #222222bb;
+            border-radius: 8px;
+            padding-top: 8px;
+        }
+
+        .flip-unit .label {
+            color: #fff;
+            font-weight: boldnormal;
         }
 
         .flip-card {
-            background: #222;
             color: #fff;
             font-size: 2rem;
             padding: 10px 15px;
@@ -99,7 +119,7 @@
     <h1>Чеклист: Куба</h1>
 
     <!-- Таймер -->
-    <div class="timer" id="countdown">
+    <div class="timer" id="countdown" style="background-image: url('./bg.jpg');">
         <div class="flip-unit">
             <div class="label">Дни</div>
             <div class="flip-card" id="days">00</div>
@@ -117,9 +137,11 @@
             <div class="flip-card" id="seconds">00</div>
         </div>
     </div>
+    <img src="./bg1.jpg" alt="" style="display: none;">
+    <img src="./bg2.jpg" alt="" style="display: none;">
+    <img src="./bg3.jpg" alt="" style="display: none;">
 
     <div id="checklist"></div>
-
     <script>
         const STORAGE_KEY = 'checklist_cuba_v2';
 
@@ -304,6 +326,20 @@
         }
         setInterval(updateTimer, 1000);
         updateTimer();
+
+        // === Фон таймера ===
+        const images = [
+            './bg1.jpg',
+            './bg2.jpg',
+            './bg3.jpg',
+        ];
+        function changeBackground() {
+            const randomIndex = Math.floor(Math.random() * images.length);
+            const randomImage = images[randomIndex];
+            document.getElementById('countdown').style.backgroundImage = `url(${randomImage})`;
+        }
+        changeBackground();
+        setInterval(changeBackground, 3000);
     </script>
 
 </body>
