@@ -1,353 +1,139 @@
 <!doctype html>
 <html lang="ru">
-
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Чеклист: Куба</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f5f7fa;
-            padding: 20px;
-            max-width: 900px;
-            margin: auto;
-        }
-
-        h1 {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .category {
-            background: #fff;
-            padding: 15px;
-            margin-bottom: 20px;
-            border-radius: 8px;
-            border: 1px solid #ddd;
-            transition: background 0.3s ease;
-        }
-
-        .category.complete {
-            background: #d4edda;
-        }
-
-        .category h2 {
-            margin-top: 0;
-        }
-
-        ul {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-
-        li {
-            padding: 6px 0;
-            display: flex;
-            align-items: center;
-        }
-
-        li label {
-            cursor: pointer;
-            display: flex;
-            align-items: flex-start;
-        }
-
-        li.checked label {
-            text-decoration: line-through;
-            color: gray;
-        }
-
-        input[type="checkbox"] {
-            margin-right: 10px;
-        }
-
-        .timer {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 30px;
-            aspect-ratio: 1.8;
-            background-repeat: no-repeat;
-            background-size: cover;
-            align-items: center;
-            justify-content: center;
-            border-radius: 8px;
-            background-repeat: no-repeat;
-            background-size: cover;
-            transition: background-image 1s ease;
-            max-width: 450px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        .flip-unit {
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            background-color: #222222bb;
-            border-radius: 8px;
-            padding-top: 8px;
-        }
-
-        .flip-unit .label {
-            color: #fff;
-            font-weight: boldnormal;
-        }
-
-        .flip-card {
-            color: #fff;
-            font-size: 2rem;
-            padding: 10px 15px;
-            border-radius: 6px;
-            min-width: 50px;
-            perspective: 1000px;
-            display: inline-block;
-        }
-
-        .flip-card .top,
-        .flip-card .bottom {
-            display: block;
-            line-height: 1;
-        }
-    </style>
-</head>
-
-<body>
-
-    <h1>Чеклист: Куба</h1>
-
-    <!-- Таймер -->
-    <div class="timer" id="countdown" style="background-image: url('./bg.jpg');">
-        <div class="flip-unit">
-            <div class="label">Дни</div>
-            <div class="flip-card" id="days">00</div>
-        </div>
-        <div class="flip-unit">
-            <div class="label">Часы</div>
-            <div class="flip-card" id="hours">00</div>
-        </div>
-        <div class="flip-unit">
-            <div class="label">Минуты</div>
-            <div class="flip-card" id="minutes">00</div>
-        </div>
-        <div class="flip-unit">
-            <div class="label">Секунды</div>
-            <div class="flip-card" id="seconds">00</div>
-        </div>
-    </div>
-    <img src="./bg1.jpg" alt="" style="display: none;">
-    <img src="./bg2.jpg" alt="" style="display: none;">
-    <img src="./bg3.jpg" alt="" style="display: none;">
-    <img src="./bg4.jpg" alt="" style="display: none;">
-    <img src="./bg5.jpg" alt="" style="display: none;">
-    <img src="./bg6.jpg" alt="" style="display: none;">
-
-    <div id="checklist"></div>
-    <script>
-        const STORAGE_KEY = 'checklist_cuba_v2';
-
-        const data = [
-            {
-                cat: 'Документы', items: [
-                    'паспорт',
-                    'авиабилеты',
-                    'страховка',
-                    'копии документов (цифровые и бумажные)',
-                    'ключи'
-                ]
-            },
-            {
-                cat: 'В самолёт', items: [
-                    'сосалки',
-                    'еда',
-                    'вода',
-                    'сигареты',
-
-                ]
-            },
-            {
-                cat: 'Деньги и карты', items: [
-                    'наличные USD',
-                    'банковские карта',
-                    'eSIM ?',
-                ]
-            },
-            {
-                cat: 'Одежда', items: [
-                    'футболки/поло (3-4)',
-                    'шорты 2',
-                    'лёгкая рубашка/платье',
-                    'купальник/плавки',
-                    'нижнее бельё',
-                    'шлёпанцы/сандалии',
-                    'кроссовки'
-                ]
-            },
-            {
-                cat: 'Туалетные принадлежности', items: [
-                    'зубная щётка и паста',
-                    'шампунь и гель для душа',
-                    'мочалка',
-                    'дезодорант',
-                    'бритва',
-                    'косметика',
-                    'расчёска',
-                ]
-            },
-            {
-                cat: 'Медицина', items: [
-                    'обезболивающее',
-                    'от диареи',
-                    'от изжоги',
-                    'Антигрипин',
-                    'от горла',
-                    'от аллергии',
-                    'Йод карандаш',
-                    'Лейкопластырь',
-                    'Влажные салфетки',
-                    'Антибиотик',
-                    'Пробиотик ',
-                    'солнцезащитный крем',
-                    'крем после загара',
-                ]
-            },
-            {
-                cat: 'Электроника', items: [
-                    'телефон + зарядка',
-                    'переходник',
-                    'пауэрбанк',
-                    'наушники',
-                    'планшет',
-                ]
-            },
-            {
-                cat: 'Разное', items: [
-                    'солнцезащитные очки',
-                    'кепка',
-                    // 'рюкзак для прогулок',
-                    'замок для багажа',
-                    'репеллент',
-                    'сигареты',
-                    'зажигалка',
-                    'пляжная сумка',
-                ]
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Отпуск</title>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                background: #f5f7fa;
+                padding: 20px;
+                max-width: 1200px;
+                margin: auto;
             }
-        ];
 
-        // Загружаем сохранённое состояние
-        function loadState() {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            if (saved) return JSON.parse(saved);
-            return data.map(cat => ({ cat: cat.cat, checked: Array(cat.items.length).fill(false) }));
-        }
-
-        // Сохраняем состояние
-        function saveState(state) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        }
-
-        // Рендерим список
-        function renderChecklist() {
-            const container = document.getElementById('checklist');
-            container.innerHTML = '';
-            state.forEach((category, catIndex) => {
-                const div = document.createElement('div');
-                div.className = 'category';
-                const h2 = document.createElement('h2');
-                h2.textContent = category.cat;
-                div.appendChild(h2);
-                const ul = document.createElement('ul');
-
-                const catItems = data.find(d => d.cat === category.cat).items;
-
-                catItems.forEach((item, i) => {
-                    const li = document.createElement('li');
-                    if (category.checked[i]) li.classList.add('checked');
-                    const label = document.createElement('label');
-                    const checkbox = document.createElement('input');
-                    checkbox.type = 'checkbox';
-                    checkbox.checked = category.checked[i];
-                    checkbox.addEventListener('change', () => {
-                        category.checked[i] = checkbox.checked;
-                        if (checkbox.checked) {
-                            li.classList.add('checked');
-                        } else {
-                            li.classList.remove('checked');
-                        }
-                        updateCategoryStatus(div, category.checked);
-                        saveState(state);
-                    });
-                    label.appendChild(checkbox);
-                    label.appendChild(document.createTextNode(item));
-                    li.appendChild(label);
-                    ul.appendChild(li);
-                });
-
-                div.appendChild(ul);
-                updateCategoryStatus(div, category.checked);
-                container.appendChild(div);
-            });
-        }
-
-        // Подсветка категории при полном сборе
-        function updateCategoryStatus(div, checkedArr) {
-            if (checkedArr.every(Boolean)) {
-                div.classList.add('complete');
-            } else {
-                div.classList.remove('complete');
+            h1 {
+                text-align: center;
+                margin-bottom: 30px;
             }
-        }
-
-        let state = loadState();
-        renderChecklist();
-
-        // === Таймер ===
-        const targetDate = new Date("2025-09-19T04:10:00Z"); // 07:10 МСК (UTC+3)
-        function updateTimer() {
-            const now = new Date();
-            const diff = targetDate - now;
-            if (diff <= 0) return;
-            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-            const minutes = Math.floor((diff / (1000 * 60)) % 60);
-            const seconds = Math.floor((diff / 1000) % 60);
-
-            setFlip("days", days);
-            setFlip("hours", hours);
-            setFlip("minutes", minutes);
-            setFlip("seconds", seconds);
-        }
-        function setFlip(id, value) {
-            const el = document.getElementById(id);
-            const current = el.textContent;
-            const valStr = String(value).padStart(2, '0');
-            if (current !== valStr) {
-                el.textContent = valStr;
+            .buttons {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 20px;
             }
-        }
-        setInterval(updateTimer, 1000);
-        updateTimer();
+            .btn {
+                display: inline-block;
+                padding: 10px 20px;
+                font-size: 16px;
+                font-weight: bold;
+                text-align: center;
+                text-decoration: none;
+                color: #fff;
+                background-color: #007bff;
+                border-radius: 4px;
+                transition: background-color 0.3s ease;
+            }
+        </style>
+    </head>
 
-        // === Фон таймера ===
-        const images = [
-            './bg1.jpg',
-            './bg2.jpg',
-            './bg3.jpg',
-            './bg4.jpg',
-            './bg5.jpg',
-            './bg6.jpg',
-        ];
-        function changeBackground() {
-            const randomIndex = Math.floor(Math.random() * images.length);
-            const randomImage = images[randomIndex];
-            document.getElementById('countdown').style.backgroundImage = `url(${randomImage})`;
-        }
-        changeBackground();
-        setInterval(changeBackground, 3000);
-    </script>
+    <body>
+        <h2>Тбилиси 17-20</h2>
+        <div class="buttons">
+            <a class="btn" target="_blank" href="https://www.aviasales.ru/search/MOW1702TBS2">Билеты</a>
+            <a
+                class="btn"
+                target="_blank"
+                href="https://ostrovok.ru/hotel/georgia/tbilisi/?q=3381&dates=17.02.2026-20.02.2026&guests=2&search=yes&amenities=has_smoking&reviews_rating=8"
+            >
+                Отели
+            </a>
+            <a class="btn" target="_blank" href="https://vc.ru/travel/2196861-tbilisi-za-2-dnya-marshrut">Подробности</a>
+        </div>
+        <p>
+            Главный секрет успешного путешествия по Тбилиси самостоятельно — начать с Старого города. Здесь сосредоточены основные
+            достопримечательности Тбилиси, которые легко обойти пешком. От площади Свободы до крепости Нарикала всего полчаса неспешной
+            прогулки. А вот на осмотр каждой локации закладывайте минимум час. Серные бани требуют отдельного внимания — здесь можно
+            провести полдня.
+        </p>
+        <p>
+            Ваш маршрут первого дня начинается с площади Свободы: Добираться до центра удобнее всего на метро до станции "Свободы". Первое,
+            что бросается в глаза — это памятник Святому Георгию на высокой колонне. Местные называют его просто "Георгий на коне". От
+            площади Свободы спускаемся по улице Леселидзе к Сионскому собору. Это главный храм грузинской православной церкви, построенный в
+            VI-VII веках. Здесь хранится крест святой Нино — одна из главных реликвий страны. После собора идём к серным баням в районе
+            Абанотубани.
+        </p>
+        <p>
+            Обязательный пункт — подъём к крепости Нарикала на канатной дороге ($1 в одну сторону). Крепость построена в IV веке и открывает
+            лучшие панорамные виды на город. Особенно красиво здесь на закате.
+        </p>
+        <p>
+            Спускаемся пешком через Ботанический сад ($2 входной билет). Здесь растут уникальные растения из разных климатических зон. В
+            саду есть водопад — отличное место для отдыха после подъёма на крепость. Для обеда рекомендую район Шардени — пешеходную зону с
+            множеством ресторанов. Улица Шардени славится заведением "Кето и Котэ" — здесь готовят лучшие хинкали в городе по $0,50 за
+            штуку. Во второй половине дня переходим к Мосту Мира — современному символу Тбилиси. Этот стеклянный мост построили в 2010 году
+            итальянские архитекторы. Вечером включается впечатляющая подсветка. Завершаем день прогулкой по парку Рике на левом берегу Куры.
+            Здесь установлена канатная дорога к крепости Нарикала и работают фонтаны
+        </p>
 
-</body>
-
+        <iframe
+            src="https://yandex.ru/map-widget/v1/?um=constructor%3A71a64460cc63ea93bbb66eeda84b40e3aed93655042636a8431047bbf6e78c1c&amp;source=constructor"
+            width="100%"
+            height="717"
+            frameborder="0"
+        ></iframe>
+        <br />
+        <hr />
+        <br />
+        <h2>Абу-Даби 20-22</h2>
+        <div class="buttons">
+            <a class="btn" target="_blank" href="https://avs.io/aZac">Билеты</a>
+            <a
+                class="btn"
+                target="_blank"
+                href="https://ostrovok.ru/hotel/united_arab_emirates/abu_dhabi/?search=yes&dates=20.02.2026-22.02.2026&guests=2&q=453"
+            >
+                Отели
+            </a>
+            <a class="btn" target="_blank" href="https://touristino.com/ru/tours?sort=0&emirate%5B8%5D=8">Экскурсии</a>
+        </div>
+        <h3>
+            <a target="_blank" href="https://touristino.com/ru/tours/106-teamlab_phenomena"> teamLab Phenomena </a>
+        </h3>
+        <p>взрослые от 13 лет – 149 дирхам (40,8$)</p>
+        <p>
+            Время работы: ​​​​Ежедневно 10:00 – 19:00
+            <br />
+            Вход по данным билетам в период с 10:00 до 16:00
+            <br />
+            В выходные (суббота и воскресенье) и праздничные дни с 10:00 до 13:00
+        </p>
+        <hr />
+        <h3>
+            <a target="_blank" href="https://touristino.com/ru/tours/39-warner_bros"> Warner Bros. World </a>
+        </h3>
+        <p>Входной билет + комбо-обед — 345 дирхам (94,5$)</p>
+        <p>Ежедневно 11:00 – 19:00</p>
+        <iframe
+            src="https://yandex.ru/map-widget/v1/?um=constructor%3A61f9a1a9a9ed1a448678721f792b90d7d28ff69d91fdd77c2e08ccd544d47b6c&amp;source=constructor"
+            width="100%"
+            height="528"
+            frameborder="0"
+        ></iframe>
+        <br />
+        <hr />
+        <br />
+        <h2>Коломбо 22-27</h2>
+        <div class="buttons">
+            <a class="btn" target="_blank" href="https://avs.io/aZ9K">Билеты</a>
+            <a class="btn" target="_blank" href="https://avs.io/aZeJ">Билеты домой</a>
+            <a
+                class="btn"
+                target="_blank"
+                href="https://www.tripadvisor.ru/Hotels-g297897-a_trating.40-a_ufe.true-Negombo_Western_Province-Hotels.html"
+                >Отели
+            </a>
+            <a class="btn" target="_blank" href="">Подробности</a>
+        </div>
+    </body>
 </html>
